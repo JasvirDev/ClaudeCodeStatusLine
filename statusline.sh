@@ -75,6 +75,16 @@ pct_remain=$(( 100 - pct_used ))
 used_comma=$(format_commas $current)
 remain_comma=$(format_commas $(( size - current )))
 
+# Check thinking status (default: ON)
+thinking_on=true
+settings_path="$HOME/.claude/settings.json"
+
+if [ -f "$settings_path" ]; then
+    if jq -e '.alwaysThinkingEnabled == false' "$settings_path" >/dev/null 2>&1; then
+        thinking_on=false
+    fi
+fi
+
 # Check reasoning effort
 settings_path="$HOME/.claude/settings.json"
 effort_level="medium"
@@ -106,6 +116,15 @@ fi
 out+=" ${dim}|${reset} "
 out+="${orange}${used_tokens}/${total_tokens}${reset} ${dim}(${reset}${green}${pct_used}%${reset}${dim})${reset}"
 out+=" ${dim}|${reset} "
+
+out+="thinking: "
+if $thinking_on; then
+    out+="${orange}On${reset}"
+else
+    out+="${dim}Off${reset}"
+fi
+out+=" ${dim}|${reset} "
+
 out+="effort: "
 case "$effort_level" in
     low)    out+="${dim}low${reset}" ;;
